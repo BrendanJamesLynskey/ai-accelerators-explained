@@ -19,7 +19,7 @@ Every AI chip does the same sums: multiply a vector of activations by matrices o
 
 <span id="a-map" />
 
-The map places the eight families on the first two axes, with the third drawn as each marker's grain. The same running workload follows us through every chapter: a Llama decoder generating text. Its prefill (reading a whole prompt at once) is a large matrix multiply; its decode (one new token per step) reads every weight to do two flops with each. So the first question for any chip is the one under the map: where do <V of="shape.llama3-70b.params" fmt="int" /> weights fit? In 8-bit form, with one 1,024-token KV cache, Llama 3.1 70B needs <V of="placement(h100,llama3-70b,fp8,1,1024).need" fmt="bytes" />: one H100 (<V of="part.h100.off_bytes" fmt="bytes" /> of HBM), but <V of="placement(groqchip,llama3-70b,int8,1,1024).chips" fmt="int" /> first-generation LPUs at <V of="part.groqchip.sram_bytes" fmt="bytes" /> of SRAM each. In 16-bit form it needs <V of="placement(wse-3,llama3-70b,bf16,1,1024).chips" fmt="int" /> wafers, which is the number Cerebras published.
+The map places the eight families on the first two axes, with the third drawn as each marker's grain. In the equation under the map, $n_{\text{chips}}$ is the number of chips needed, $P$ the model's parameter count, $b$ the bytes per parameter, $B$ the number of sequences served at once, $T$ the tokens in each, $k_{\text{KV}}$ the bytes of KV cache per token, and $M_{\text{chip}}$ the memory one chip holds. The same running workload follows through every chapter: a Llama decoder generating text. Its prefill (reading a whole prompt at once) is a large matrix multiply; its decode (one new token per step) reads every weight to do two flops with each. So the first question for any chip is the one under the map: where do <V of="shape.llama3-70b.params" fmt="int" /> weights fit? In 8-bit form, with one 1,024-token KV cache, Llama 3.1 70B needs <V of="placement(h100,llama3-70b,fp8,1,1024).need" fmt="bytes" />: one H100 (<V of="part.h100.off_bytes" fmt="bytes" /> of HBM), but <V of="placement(groqchip,llama3-70b,int8,1,1024).chips" fmt="int" /> first-generation LPUs at <V of="part.groqchip.sram_bytes" fmt="bytes" /> of SRAM each. In 16-bit form it needs <V of="placement(wse-3,llama3-70b,bf16,1,1024).chips" fmt="int" /> wafers, which is the number Cerebras published.
 
 </Layer>
 
@@ -47,7 +47,7 @@ n_{\text{chips}} = \left\lceil \frac{P b + B T k_{\text{KV}}}{M_{\text{chip}}} \
 k_{\text{KV}} = 2 \, L \, h_{\text{KV}} \, d_{\text{head}} \cdot b_{\text{KV}}.
 $$
 
-For Llama 3.1 70B, $L = 80$ layers, $h_{\text{KV}} = 8$ and $d_{\text{head}} = 128$, so $k_{\text{KV}}$ is <V of="shape.llama3-70b.kv_elems_per_token" fmt="int" /> elements per token. $M_{\text{chip}}$ is the chip's HBM when it has some, and its SRAM when it has none.
+For Llama 3.1 70B, $L = 80$ layers, $h_{\text{KV}} = 8$ key and value heads and $d_{\text{head}} = 128$ values per head ($b_{\text{KV}}$ is the bytes per cached value), so $k_{\text{KV}}$ is <V of="shape.llama3-70b.kv_elems_per_token" fmt="int" /> elements per token. $M_{\text{chip}}$ is the chip's HBM when it has some, and its SRAM when it has none.
 
 </Layer>
 

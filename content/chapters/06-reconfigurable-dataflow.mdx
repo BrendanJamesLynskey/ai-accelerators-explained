@@ -6,6 +6,7 @@
 </DataflowWidget>
 
 <Layer kind="concept">
+In the equation above, operation $i$ of a layer reads $B_i$ bytes of weights and KV cache and $A_i$ bytes of activations, and does $F_i$ flops, on a chip with memory bandwidth $\beta$ and peak flop rate $P$; $t_{\text{kernels}}$ is the time when each operation runs as its own kernel and $t_{\text{fused}}$ the time when they run as one fused pipeline.
 
 A GPU runs a model as a sequence of kernels: one for the normalisation, one for the QKV projection, one for the attention scores, and so on. Each kernel reads its input from HBM and writes its result back, because the next kernel may run on any SM at any time. A **reconfigurable dataflow** chip turns the graph into a circuit instead. Its compiler lays the operations of a whole layer out across the chip, each on its own group of compute and memory units, wired together so that one operation's results stream straight into the next. HBM then sees only what has to come from outside: the weights, the KV cache, and the layer's input and output.
 
