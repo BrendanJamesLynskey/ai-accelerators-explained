@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the equation above, the $j$th weight matrix is $k_j \times n_j$ and is cut into 256 × 256 crossbar tiles; $t_{\text{layer}}$ is a layer's time and $t_{\text{MVM}}$ the time of one analogue matrix-vector multiply; $b_x$ and $b_w$ are the bits of the inputs and the weights, and $b_{\text{exact}}$ the number of bits an exact column sum needs.
+
 [Systolic Arrays Explained, chapter 8](https://systolic-arrays-explained.vercel.app/learn/08-other-ways) describes the principle: store each weight as a conductance in a crossbar, apply the inputs as voltages, and the currents summing down each column are the dot products, "the ultimate form of a weight stationary dataflow". This chapter puts a real chip's numbers on it and runs the decoder layer through it.
 
 <span id="a-hermes" />

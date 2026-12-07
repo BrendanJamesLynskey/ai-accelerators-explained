@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the equation above, the layer's matrices are numbered $j$, with $W_j$ bytes and $F_j$ flops, shared across $c$ cards; each card has DRAM bandwidth $\beta_{\text{DRAM}}$ and peak flop rate $P$. The second line is the all-reduce between cards over Ethernet (bandwidth $\beta_{\text{eth}}$) of a batch of $b$ sequences' activations, each of width $d$ and $a$ bytes.
+
 The seventh family builds a chip out of many small, ordinary processors. Tenstorrent's Blackhole has <V of="part.blackhole.units" fmt="int" /> **Tensix cores** on a network-on-chip, each a compute unit with its own SRAM and a few small RISC-V cores whose job is to move data: one fetches, others compute, another sends results on. Tenstorrent's page describes the cores as including "a compute unit, network-on-chip, local cache and 'baby RISC-V' cores, coalescing in powerful data movement through the chip". The chip also carries <V of="part.blackhole.riscv" fmt="int" /> "big RISC-V" cores that can run Linux. Data movement is programmed explicitly, core by core: a mixed schedule, neither a GPU's run-time warps nor a static whole-graph schedule.
 
 Two things set it apart from the families so far. Its memory is modest: <V of="part.blackhole.sram_bytes" fmt="bytes" /> of SRAM spread over the cores, and <V of="part.blackhole.off_bytes" fmt="bytes" /> of GDDR6 at <V of="part.blackhole.off_bw" fmt="rate" />, the memory of a graphics card rather than HBM. And its scale-out is built into the chip: the p150a card has four 800G Ethernet ports, <V of="part.blackhole.c2c_bidir" fmt="rate" /> in both directions, so cards connect directly to each other without a separate network card or switch chip.

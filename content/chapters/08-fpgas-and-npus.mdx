@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the equation above, $N_w$ is the number of weights, $b$ the bits in each, $c$ the context length in positions, $K$ the bytes of KV cache per position, $\beta$ the memory bandwidth, $P$ the peak flop rate and $F_{\text{attn}}$ the flops of attention.
+
 The eighth family is defined less by an architecture than by a budget. An **edge NPU** sits inside a phone, laptop or camera chip and has a few watts and whatever memory the device has. An **FPGA**, or an adaptive SoC that pairs programmable logic with arrays of small AI engines, is used when a design needs hardware shaped to one model. Both meet the same wall the animation shows: at batch 1, one user's token costs one read of every weight, and these devices have the least memory bandwidth of any family here.
 
 <span id="a-npu" />

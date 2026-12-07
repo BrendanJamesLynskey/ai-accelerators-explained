@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the first equation above, $W$ is the bytes of weights, $K$ the bytes of KV cache, $C$ the memory of one chip, $n$ the number of chips, $g$ the number of chips sharing each step, $\beta$ and $P$ one chip's memory bandwidth and peak flop rate, $F$ the flops of a step and $h$ the number of hops of latency $t_{\text{hop}}$.
+
 Every chapter ran the same decoder model on one family. This one puts them side by side: Llama 3.1 70B, one user, a 1,024-token context and a 2,048-token prompt, on each family's representative part, using the fewest chips whose memory holds the model. The animation adds the families one at a time; pick the measure to compare.
 
 <ChooseTable model="llama3-70b" />
@@ -32,7 +34,7 @@ Read the table as bounds, not benchmarks. For the designs that read their weight
 
 <span id="a-floor" />
 
-The designs that keep their weights in SRAM miss their bounds by far more, and in a telling way. Subtract each one's bound from its published time per token and divide by its layers: Groq's 576-chip Llama 2 70B demonstration pays <V of="floor.row.groq-70b-tps.per_layer" fmt="time" /> per layer beyond the bound, Cerebras <V of="floor.row.cerebras-70b-tps.per_layer" fmt="time" /> (70B on four wafers) and <V of="floor.row.cerebras-8b-tps.per_layer" fmt="time" /> (8B on one), SambaNova's SN40L <V of="floor.row.sn40l-8b-tps.per_layer" fmt="time" />. Three very different machines (hundreds of chips on a static schedule, a wafer of a million cores, a reconfigurable dataflow chip) land in the same band, <V of="floor.min" fmt="time" /> to <V of="floor.max" fmt="time" /> a layer. Once the weights sit next to the arithmetic, reading them takes nanoseconds per layer on a wafer; what sets the speed is the per-layer critical path: synchronising the chips or cores, the collectives that combine their partial results, and the trip across the mesh or chain. The model does not split that time into parts; it adds it as one term, a fixed time $\tau$ per layer.
+The designs that keep their weights in SRAM miss their bounds by far more, and in a telling way. Subtract each one's bound from its published time per token and divide by its layers: Groq's 576-chip Llama 2 70B demonstration pays <V of="floor.row.groq-70b-tps.per_layer" fmt="time" /> per layer beyond the bound, Cerebras <V of="floor.row.cerebras-70b-tps.per_layer" fmt="time" /> (70B on four wafers) and <V of="floor.row.cerebras-8b-tps.per_layer" fmt="time" /> (8B on one), SambaNova's SN40L <V of="floor.row.sn40l-8b-tps.per_layer" fmt="time" />. Three very different machines (hundreds of chips on a static schedule, a wafer of a million cores, a reconfigurable dataflow chip) land in the same band, <V of="floor.min" fmt="time" /> to <V of="floor.max" fmt="time" /> a layer. Once the weights sit next to the arithmetic, reading them takes nanoseconds per layer on a wafer; what sets the speed is the per-layer critical path, written $\tau$ (the second equation above: the time per token is the bound, $t_{\text{bound}}$, plus $\tau$ for each of the $L$ layers): synchronising the chips or cores, the collectives that combine their partial results, and the trip across the mesh or chain. The model does not split that time into parts; it adds it as one term, a fixed time $\tau$ per layer.
 
 <span id="a-loo" />
 

@@ -6,6 +6,7 @@
 </ChainWidget>
 
 <Layer kind="concept">
+In the equation above, $t_{\text{token}}$ is the time one token takes, $W$ the bytes of weights, $S$ the number of stages the model is cut into, $g$ the number of chips in each stage, $\beta_{\text{SRAM}}$ each chip's SRAM bandwidth, $L$ the number of layers and $t_{\text{hop}}$ the latency of one chip-to-chip hop; $[g > 1]$ is 1 when a stage has more than one chip and 0 otherwise.
 
 The fifth family removes the last things a chip decides for itself. Groq's first LPU, the GroqChip, has no caches and no DRAM: <V of="part.groqchip.sram_bytes" fmt="bytes" /> of SRAM read at up to <V of="part.groqchip.sram_bw" fmt="rate" />, wide functional slices for matrix and vector work at <V of="part.groqchip.peak_int8" fmt="int" /> INT8 operations per second, and <V of="part.groqchip.c2c_links" fmt="int" /> chip-to-chip links. Its compiler writes a **static schedule**: every instruction, every memory read and every transfer between chips happens on a cycle chosen before the program runs. Groq's ISCA 2022 paper describes "statically scheduled, deterministic execution" across many chips, kept in step by exchanging hardware counters over the links, so that even the network's transfers are scheduled and avoid contention.
 
